@@ -2,16 +2,30 @@ import React, { useState } from "react";
 import { Layout, Input, Button, Text } from "@ui-kitten/components";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../App";
+import { useRegister } from "../hooks/useAuth";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Register">;
 
 export default function RegisterScreen({ navigation }: Props) {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const registerMutation = useRegister();
 
-  const handleRegister = () => {
-    // Dummy register → langsung ke Home
-    navigation.replace("Home");
+  const onRegister = () => {
+    const payload = {
+      name,
+      email,
+      username,
+      password,
+      role: 'customer'
+    }
+    registerMutation.mutate(payload, {
+      onSuccess: () => {
+        navigation.replace("Login");
+      },
+    });
   };
 
   return (
@@ -19,6 +33,18 @@ export default function RegisterScreen({ navigation }: Props) {
       <Text category="h4" style={{ marginBottom: 20 }}>
         Register
       </Text>
+      <Input
+        placeholder="Name"
+        value={name}
+        onChangeText={setName}
+        style={{ marginBottom: 10 }}
+      />
+      <Input
+        placeholder="Username"
+        value={username}
+        onChangeText={setUsername}
+        style={{ marginBottom: 10 }}
+      />
       <Input
         placeholder="Email"
         value={email}
@@ -32,8 +58,8 @@ export default function RegisterScreen({ navigation }: Props) {
         onChangeText={setPassword}
         style={{ marginBottom: 10 }}
       />
-      <Button onPress={handleRegister} style={{ marginBottom: 10 }}>
-        Register
+      <Button onPress={onRegister} disabled={registerMutation.isPending} style={{ marginBottom: 10 }}>
+        {registerMutation.isPending ? "Loading..." : "Register"}
       </Button>
       <Button appearance="ghost" onPress={() => navigation.goBack()}>
         Sudah punya akun? Login

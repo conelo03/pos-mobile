@@ -2,16 +2,21 @@ import React, { useState } from "react";
 import { Layout, Input, Button, Text } from "@ui-kitten/components";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../App";
+import { useAuth, useLogin } from "../hooks/useAuth";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Login">;
 
 export default function LoginScreen({ navigation }: Props) {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const loginMutation = useLogin();
 
-  const handleLogin = () => {
-    // Dummy login → langsung ke Home
-    navigation.replace("Home");
+  const onLogin = () => {
+    loginMutation.mutate({ username, password }, {
+      onSuccess: () => {
+        navigation.replace("Home");
+      },
+    });
   };
 
   return (
@@ -20,9 +25,9 @@ export default function LoginScreen({ navigation }: Props) {
         Login
       </Text>
       <Input
-        placeholder="Email"
-        value={email}
-        onChangeText={setEmail}
+        placeholder="Username"
+        value={username}
+        onChangeText={setUsername}
         style={{ marginBottom: 10 }}
       />
       <Input
@@ -32,8 +37,8 @@ export default function LoginScreen({ navigation }: Props) {
         onChangeText={setPassword}
         style={{ marginBottom: 10 }}
       />
-      <Button onPress={handleLogin} style={{ marginBottom: 10 }}>
-        Login
+      <Button onPress={onLogin} disabled={loginMutation.isPending} style={{ marginBottom: 10 }}>
+        {loginMutation.isPending ? "Loading..." : "Login"}
       </Button>
       <Button appearance="ghost" onPress={() => navigation.navigate("Register")}>
         Belum punya akun? Register
