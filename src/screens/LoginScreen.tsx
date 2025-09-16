@@ -1,18 +1,28 @@
-import React, { useState } from "react";
-import { Layout, Input, Button, Text } from "@ui-kitten/components";
+import React from "react";
+import { Layout, Button, Text } from "@ui-kitten/components";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../App";
-import { useAuth, useLogin } from "../hooks/useAuth";
+import { useLogin } from "../hooks/useAuth";
+import HookForm, { FieldConfig } from "../components/form/HookForm";
+import * as yup from "yup";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Login">;
 
 export default function LoginScreen({ navigation }: Props) {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const loginMutation = useLogin();
 
-  const onLogin = () => {
-    loginMutation.mutate({ username, password }, {
+  const schema = yup.object({
+    username: yup.string().required(),
+    password: yup.string().required(),
+  });
+
+  const fields: FieldConfig[] = [
+    { type: "text", name: "username", label: "Username", placeholder: "Username" },
+    { type: "password", name: "password", label: "Password", placeholder: "password" },
+  ];
+
+  const onSubmit = (data: any) => {
+    loginMutation.mutate(data, {
       onSuccess: () => {
         navigation.replace("Home");
       },
@@ -21,25 +31,20 @@ export default function LoginScreen({ navigation }: Props) {
 
   return (
     <Layout style={{ flex: 1, justifyContent: "center", padding: 20 }}>
-      <Text category="h4" style={{ marginBottom: 20 }}>
+      <Text category="h4" style={{ marginBottom: 20, textAlign: "center" }}>
         Login
       </Text>
-      <Input
-        placeholder="Username"
-        value={username}
-        onChangeText={setUsername}
-        style={{ marginBottom: 10 }}
+      <HookForm
+        fields={fields}
+        schema={schema}
+        defaultValues={{ username: "", password: "" }}
+        onSubmit={onSubmit}
+        // onCancel={() => console.log("Cancel")}
+        submitLabel="Login"
+        cancelLabel="Cancel"
+        disabled={false}
+        loading={loginMutation.isPending}
       />
-      <Input
-        placeholder="Password"
-        value={password}
-        secureTextEntry
-        onChangeText={setPassword}
-        style={{ marginBottom: 10 }}
-      />
-      <Button onPress={onLogin} disabled={loginMutation.isPending} style={{ marginBottom: 10 }}>
-        {loginMutation.isPending ? "Loading..." : "Login"}
-      </Button>
       <Button appearance="ghost" onPress={() => navigation.navigate("Register")}>
         Belum punya akun? Register
       </Button>

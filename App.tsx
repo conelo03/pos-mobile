@@ -16,6 +16,7 @@ export type RootStackParamList = {
   Login: undefined;
   Register: undefined;
   Home: undefined;
+  Form: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
